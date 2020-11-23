@@ -1,0 +1,114 @@
+
+== Extents with custom analyzers :
+This plugin allow to append plugin by including basic JAR dependencies. All plugin features are
+define by SPI interfaces.
+
+
+=== ProjectScanner
+
+----
+package io.inugami.maven.plugin.analysis.api.actions;
+
+import io.inugami.api.models.data.basic.JsonObject;
+import io.inugami.maven.plugin.analysis.api.models.ScanConext;
+import java.util.List;
+
+@FunctionalInterface
+public interface ProjectScanner {
+    default boolean enable(final ScanConext context) {
+        return true;
+    }
+    List<JsonObject> scan(final ScanConext context);
+}
+----
+
+
+=== ClassAnalyzer
+
+----
+package io.inugami.maven.plugin.analysis.api.actions;
+
+import io.inugami.api.models.data.basic.JsonObject;
+import io.inugami.maven.plugin.analysis.api.models.ScanConext;
+import java.util.List;
+
+public interface ClassAnalyzer {
+    default boolean accept(final Class<?> clazz, final ScanConext context) {
+        return true;
+    }
+
+    List<JsonObject> analyze(Class<?> clazz, ScanConext context);
+
+    default void initialize(final ScanConext context) {
+    }
+
+    default boolean isEnable(final String feature, final ScanConext context, final boolean defaultValue) {
+        // implementation
+    }
+}
+
+----
+
+=== ProjectPreAnalyzer
+
+----
+package io.inugami.maven.plugin.analysis.api.actions;
+
+import io.inugami.maven.plugin.analysis.api.models.ScanConext;
+
+public interface ProjectPreAnalyzer {
+
+    default boolean accept(final ScanConext context) {
+        return true;
+    }
+
+    default void shutdown() {
+    }
+
+    void preAnalyze(final ScanConext context);
+}
+
+----
+
+=== ProjectPostAnalyzer
+----
+package io.inugami.maven.plugin.analysis.api.actions;
+
+import io.inugami.api.models.data.basic.JsonObject;
+import io.inugami.maven.plugin.analysis.api.models.ScanConext;
+import java.util.List;
+
+public interface ProjectPostAnalyzer {
+    default boolean accept(final ScanConext context) {
+        return true;
+    }
+
+    default void shutdown() {
+    }
+
+    void postAnalyze(final ScanConext context, final List<JsonObject> result);
+}
+----
+
+=== ResultWriter
+----
+package io.inugami.maven.plugin.analysis.api.actions;
+
+import io.inugami.api.models.data.basic.JsonObject;
+import io.inugami.maven.plugin.analysis.api.models.ScanConext;
+
+public interface ResultWriter {
+    default void init(final ScanConext context) {
+    }
+
+    default void shutdown(final ScanConext context) {
+    }
+
+    default boolean accept(final JsonObject value, final ScanConext context) {
+        return true;
+    }
+
+    void write();
+}
+
+----
